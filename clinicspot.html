@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClinicSpot (클리닉스팟) | 병의원 개원 입지 인허가 리스크 백신 SaaS | Trinity Core Labs Project #05</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;400;500;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Access Gate Lock: Prevent FOUC and verify session -->
+    <style id="auth-lock-style">
+        body:not(.authenticated) > *:not(#auth-gate) {
+            display: none !important;
+        }
+    </style>
+    <script>
+        (function() {
+            try {
+                if (sessionStorage.getItem('tcl_project_key') === 'TCL2026') {
+                    window.addEventListener('DOMContentLoaded', function() {
+                        document.body.classList.add('authenticated');
+                        var gate = document.getElementById('auth-gate');
+                        if (gate) gate.remove();
+                    });
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-base: #050810;
+            --bg-card: rgba(13, 20, 38, 0.75);
+            --bg-card-hover: rgba(16, 28, 52, 0.88);
+            --accent-cyan: #06B6D4;
+            --accent-teal: #14B8A6;
+            --accent-emerald: #10B981;
+            --accent-blue: #3B82F6;
+            --accent-purple: #8B5CF6;
+            --accent-amber: #F59E0B;
+            --accent-rose: #F43F5E;
+            --text-white: #FFFFFF;
+            --text-heading: #F8FAFC;
+            --text-body: #94A3B8;
+            --text-muted: #64748B;
+            --border-card: rgba(6, 182, 212, 0.22);
+            --border-card-hover: rgba(6, 182, 212, 0.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-heading);
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.16;
+            animation: pulse-orb 18s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-cyan) 0%, transparent 70%);
+            top: -150px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent-teal) 0%, transparent 70%);
+            bottom: 10%;
+            right: -100px;
+            animation-duration: 22s;
+        }
+
+        .orb-3 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-duration: 25s;
+        }
+
+        @keyframes pulse-orb {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.14; }
+            50% { transform: scale(1.12) translate(40px, -30px); opacity: 0.22; }
+            100% { transform: scale(0.95) translate(-30px, 40px); opacity: 0.16; }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Access Gate Styles */
+        #auth-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0B132B 0%, #050810 100%);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .auth-card {
+            background: rgba(13, 20, 38, 0.95);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(6, 182, 212, 0.2);
+            border-radius: 20px;
+            padding: 44px 36px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(16px);
+        }
+
+        .auth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--accent-cyan);
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-subtitle {
+            font-size: 13.5px;
+            color: var(--text-body);
+            line-height: 1.55;
+            margin-bottom: 28px;
+        }
+
+        .auth-input-wrapper {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .auth-input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        #auth-key-input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: var(--text-white);
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        #auth-key-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+        }
+
+        #auth-key-input.error {
+            border-color: var(--accent-rose);
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .auth-error-msg {
+            font-size: 12px;
+            color: var(--accent-rose);
+            min-height: 18px;
+            margin-bottom: 12px;
+            text-align: left;
+            padding-left: 4px;
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+            border: none;
+            border-radius: 12px;
+            color: #04101E;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .auth-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+        }
+
+        .auth-gate-footer {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-gate-footer a {
+            color: var(--text-body);
+            text-decoration: none;
+        }
+
+        /* Site Header */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(5, 8, 16, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-white);
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.5));
+        }
+
+        .studio-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            color: var(--accent-cyan);
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-body);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: color 0.2s;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-white);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-launch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+            color: #04101E;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+
+        .btn-launch:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 150px 0 80px;
+            text-align: center;
+        }
+
+        .badge-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-cyan);
+            animation: pulse-dot 1.6s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.3); }
+        }
+
+        .hero-title {
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1.22;
+            letter-spacing: -1.8px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title-main {
+            display: block;
+            color: var(--text-white);
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #CBD5E1;
+        }
+
+        .hero-title-sub {
+            background: linear-gradient(135deg, #FFFFFF 0%, #06B6D4 45%, #14B8A6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            max-width: 880px;
+            margin: 0 auto 36px;
+            font-size: 17px;
+            color: var(--text-body);
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 56px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 32px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+            color: #04101E;
+            font-size: 15.5px;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(6, 182, 212, 0.55);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 28px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-white);
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Mockup Container */
+        .mockup-container {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: rgba(13, 20, 38, 0.85);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 40px rgba(6, 182, 212, 0.15);
+            text-align: left;
+        }
+
+        .mockup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: rgba(5, 8, 16, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mockup-dots span {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .mockup-dots span:nth-child(1) { background: #EF4444; }
+        .mockup-dots span:nth-child(2) { background: #F59E0B; }
+        .mockup-dots span:nth-child(3) { background: #10B981; }
+
+        .mockup-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mockup-body {
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+        }
+
+        .scenario-box {
+            background: rgba(5, 8, 16, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .scenario-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .scenario-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #E2E8F0;
+        }
+
+        .scenario-text {
+            font-size: 13.5px;
+            color: var(--text-body);
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .rag-meta-pills {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rag-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            color: #CBD5E1;
+        }
+
+        .rag-pill i {
+            color: var(--accent-cyan);
+        }
+
+        .rag-pill.danger {
+            background: rgba(244, 63, 94, 0.1);
+            border-color: rgba(244, 63, 94, 0.25);
+            color: #FDA4AF;
+        }
+
+        .rag-pill.danger i {
+            color: #F43F5E;
+        }
+
+        .result-preview-card {
+            background: rgba(5, 8, 16, 0.7);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .result-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #FBBF24;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+
+        .result-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .result-match {
+            font-size: 13px;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .legal-doc-snippet {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #94A3B8;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 14px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .doc-action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .meta-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: rgba(13, 20, 38, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-white);
+            margin-bottom: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #FFFFFF, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Section Commons */
+        section {
+            padding: 90px 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 56px;
+        }
+
+        .section-eyebrow {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .section-title {
+            font-size: 38px;
+            font-weight: 900;
+            line-height: 1.3;
+            letter-spacing: -1.2px;
+            margin-bottom: 16px;
+            color: var(--text-white);
+        }
+
+        .section-desc {
+            font-size: 16px;
+            color: var(--text-body);
+            line-height: 1.65;
+        }
+
+        /* Problem Gap Cards */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 32px 26px;
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-card-hover);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .problem-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-cyan);
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .problem-card.danger .problem-icon-wrap {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: rgba(244, 63, 94, 0.25);
+            color: var(--accent-rose);
+        }
+
+        .problem-card.warn .problem-icon-wrap {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.25);
+            color: var(--accent-amber);
+        }
+
+        .problem-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .problem-text {
+            font-size: 14px;
+            color: var(--text-body);
+            line-height: 1.65;
+        }
+
+        /* Killer Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+
+        .feature-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 36px 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-card-hover);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(6, 182, 212, 0.15);
+        }
+
+        .feature-num {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            font-size: 32px;
+            font-weight: 900;
+            color: rgba(6, 182, 212, 0.15);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .feature-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-cyan);
+            font-size: 22px;
+            margin-bottom: 24px;
+        }
+
+        .feature-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 14px;
+            line-height: 1.35;
+        }
+
+        .feature-desc {
+            font-size: 14.5px;
+            color: var(--text-body);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .feature-pill {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            color: #CBD5E1;
+        }
+
+        /* Architecture Section */
+        .arch-container {
+            background: rgba(13, 20, 38, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .arch-diagram {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            position: relative;
+        }
+
+        .arch-step {
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .arch-step-badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .arch-step-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 8px;
+        }
+
+        .arch-step-desc {
+            font-size: 12.5px;
+            color: var(--text-body);
+            line-height: 1.55;
+        }
+
+        .tech-tags-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .tech-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        .tech-tag i {
+            color: var(--accent-cyan);
+        }
+
+        /* Monetization & Synergies */
+        .pipeline-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .pipeline-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 32px 26px;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .pipeline-tag {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .pipeline-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 12px;
+        }
+
+        .pipeline-desc {
+            font-size: 13.5px;
+            color: var(--text-body);
+            line-height: 1.65;
+        }
+
+        /* Bottom CTA */
+        .bottom-cta-section {
+            padding: 80px 0 100px;
+            text-align: center;
+        }
+
+        .cta-banner {
+            background: radial-gradient(circle at center, rgba(6, 182, 212, 0.18) 0%, rgba(13, 20, 38, 0.85) 100%);
+            border: 1px solid var(--border-card-hover);
+            border-radius: 28px;
+            padding: 70px 40px;
+            max-width: 960px;
+            margin: 0 auto;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(6, 182, 212, 0.2);
+        }
+
+        .cta-banner h2 {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            color: var(--text-white);
+            margin-bottom: 16px;
+        }
+
+        .cta-banner p {
+            font-size: 16.5px;
+            color: var(--text-body);
+            max-width: 680px;
+            margin: 0 auto 36px;
+            line-height: 1.65;
+        }
+
+        /* Site Footer */
+        .site-footer {
+            background: #020408;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 40px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: var(--text-white);
+        }
+
+        .footer-brand img {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .mockup-body {
+                grid-template-columns: 1fr;
+            }
+            .arch-diagram {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .problem-grid, .pipeline-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-actions .nav-link {
+                display: none;
+            }
+            .hero-title {
+                font-size: 34px;
+                letter-spacing: -1px;
+            }
+            .hero-title-main {
+                font-size: 22px;
+            }
+            .features-grid, .problem-grid, .pipeline-grid, .meta-stats-row, .arch-diagram {
+                grid-template-columns: 1fr;
+            }
+            .section-title {
+                font-size: 28px;
+            }
+            .footer-inner {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            .footer-meta-block {
+                text-align: center !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Access Gate Modal -->
+    <div id="auth-gate">
+        <div class="auth-card">
+            <div class="auth-badge">
+                <i class="fa-solid fa-lock"></i>
+                <span>RESTRICTED ACCESS</span>
+            </div>
+
+            <h2 class="auth-title">Project #05: ClinicSpot</h2>
+            <p class="auth-subtitle">
+                본 프로젝트는 승인된 관계자에게만 열람이 제한되어 있습니다.<br>
+                액세스 키(Access Key)를 입력해 주세요.
+            </p>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="auth-input-wrapper">
+                    <i class="fa-solid fa-key auth-input-icon"></i>
+                    <input type="password" id="auth-key-input" placeholder="액세스 키 입력" autocomplete="off" autofocus required>
+                </div>
+
+                <p id="auth-error-msg" class="auth-error-msg"></p>
+
+                <button type="submit" id="auth-submit-btn" class="auth-submit-btn">
+                    <span>잠금 해제 (Unlock)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-gate-footer">
+                <p>액세스 권한 및 열람 문의</p>
+                <a href="mailto:contact@trinitycorelabs.com">contact@trinitycorelabs.com</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            var input = document.getElementById('auth-key-input');
+            var errorMsg = document.getElementById('auth-error-msg');
+            var val = (input.value || '').trim();
+
+            if (val === 'TCL2026') {
+                try {
+                    sessionStorage.setItem('tcl_project_key', 'TCL2026');
+                } catch (err) {}
+
+                var gate = document.getElementById('auth-gate');
+                gate.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                gate.style.opacity = '0';
+                gate.style.pointerEvents = 'none';
+                document.body.classList.add('authenticated');
+
+                setTimeout(function() {
+                    gate.remove();
+                }, 300);
+            } else {
+                input.classList.remove('error');
+                void input.offsetWidth;
+                input.classList.add('error');
+                errorMsg.textContent = '액세스 키가 올바르지 않습니다. 다시 입력해 주세요.';
+                input.value = '';
+                input.focus();
+            }
+        }
+    </script>
+
+    <!-- Background Orbs -->
+    <div class="ambient-glow">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <!-- Navigation Header -->
+    <header class="site-header">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="/landing.html" class="brand-link">
+                    <img src="/logo_transparent.png" alt="Trinity Core Labs" class="brand-logo">
+                    <span>Trinity Core Labs</span>
+                    <span class="studio-pill">Project #05</span>
+                </a>
+                <div class="nav-actions">
+                    <a href="/soundscanner" class="nav-link" style="color: #60A5FA;">#01 SoundScanner</a>
+                    <a href="/aptapt/intro" class="nav-link" style="color: #34D399;">#02 Aptapt</a>
+                    <a href="/claimguard" class="nav-link" style="color: #A5B4FC;">#03 ClaimGuard</a>
+                    <a href="/storecheck" class="nav-link" style="color: #FBBF24;">#04 StoreCheck</a>
+                    <a href="#features" class="nav-link">4대 킬러 기능</a>
+                    <a href="#architecture" class="nav-link">기술 아키텍처</a>
+                    <a href="https://clinicspot.trinitycorelabs.com" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                        <span>라이브 서비스 실행</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="badge-hero">
+                    <span class="pulse-dot"></span>
+                    <span>TRINITY VENTURE STUDIO · PRODUCTION LAUNCH · PROJECT #05</span>
+                </div>
+
+                <h1 class="hero-title">
+                    <span class="hero-title-main">의사·치과의사·한의사 개원 전 30초, '왜 망하는 자리인가'를 걸러내는</span>
+                    <span class="hero-title-sub">
+                        ClinicSpot (클리닉스팟)
+                    </span>
+                </h1>
+
+                <p class="hero-desc">
+                    평균 5억~15억 원의 인테리어·의료기기 매몰 비용이 투입되는 병의원 개원.<br>
+                    "잘 되는가"가 아닌, <strong>"망하는가(의료법 인허가 결격, 층별 소방법, 35년 폐업 터 징크스, 환자수 BEP 미달)"</strong>를 사전에 걸러내는 국내 최초 메디컬 개원 리스크 백신(Vaccine) SaaS.
+                </p>
+
+                <div class="hero-cta-group">
+                    <a href="https://clinicspot.trinitycorelabs.com" target="_blank" rel="noopener noreferrer" class="btn-primary-glow">
+                        <i class="fa-solid fa-notes-medical"></i>
+                        <span>지금 바로 개원 입지 진단하기 (Live)</span>
+                    </a>
+                    <a href="#architecture" class="btn-secondary">
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>기술 아키텍처 명세 보기</span>
+                    </a>
+                </div>
+
+                <!-- Interactive Mockup Card -->
+                <div class="mockup-container">
+                    <div class="mockup-header">
+                        <div class="mockup-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="mockup-status">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>LIVE ENGINE: Naver Maps v3 HD & HIRA Outpatient Disease BigData Engine</span>
+                        </div>
+                    </div>
+
+                    <div class="mockup-body">
+                        <!-- Scenario Input Box -->
+                        <div class="scenario-box">
+                            <div>
+                                <div class="scenario-meta">
+                                    <div class="scenario-title">
+                                        <i class="fa-solid fa-stethoscope" style="color: #06B6D4;"></i>
+                                        <span>8대 진료과 맞춤형 메디컬 상권 진단</span>
+                                    </div>
+                                    <span style="color: #A5F3FC; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.18); padding: 2px 6px; border-radius: 4px;">반경 1km 타겟존</span>
+                                </div>
+
+                                <div class="scenario-text">
+                                    "서울 서초구 반포대로 120 (서초동) 지상 3층 302호 / 이비인후과 개원 검토 (예상 인테리어·의료기기 7.5억원 / 보증금 1억 / 월 임대료 680만원)"
+                                </div>
+                            </div>
+
+                            <div class="rag-meta-pills">
+                                <span class="rag-pill"><i class="fa-solid fa-check"></i> 심평원(HIRA) 반경 1km 개폐업 35년 전수 매칭</span>
+                                <span class="rag-pill danger"><i class="fa-solid fa-triangle-exclamation"></i> 자리 징크스: 최근 7년 치과 2회 연속 폐업</span>
+                                <span class="rag-pill"><i class="fa-solid fa-check"></i> 의료법 제20조 제5항(원내약국 의혹) 클린</span>
+                                <span class="rag-pill"><i class="fa-solid fa-check"></i> 500㎡ 미만 1종 근린생활시설 적격</span>
+                            </div>
+                        </div>
+
+                        <!-- Result Card -->
+                        <div class="result-preview-card">
+                            <div class="result-tag">
+                                <i class="fa-solid fa-shield-virus"></i>
+                                <span>RISK AUDIT · 메디컬 개원 리스크 지수 [주의 · WARNING]</span>
+                            </div>
+                            <div class="result-title">이비인후과 외래 환자수 BEP 도달성 88% (적정 임대료 대비 18% 고평가)</div>
+                            <div class="result-match">반경 1km 내 이비인후과 6개소 경쟁 심화 · 알레르기 비염(J30) 처방 고수요 지역</div>
+
+                            <div class="legal-doc-snippet">
+                                [외래 환자수 & 손익분기점(BEP) 시뮬레이션 요약]<br>
+                                • 투자 매몰비용: 7.5억원 (5년 감가상각 시 월 1,250만원)<br>
+                                • 월 고정비(임대료+인건비+소모품): 2,480만원<br>
+                                • 1회당 평균 진료비(심평원 2025 외래 기준): 32,400원<br>
+                                • 손익분기 일일 외래 환자수: 42명 (상위 25% 도달 필요)
+                            </div>
+
+                            <div class="doc-action-bar">
+                                <span>📋 개원 세무·금융 심사용 A4 1-Page PDF 종합 리포트 즉시 출력</span>
+                                <span style="color: #2DD4BF;"><i class="fa-solid fa-bolt"></i> 0.8s Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Studio Meta Numbers -->
+                <div class="meta-stats-row">
+                    <div class="stat-card">
+                        <div class="stat-number">35년 전수</div>
+                        <div class="stat-label">HIRA 병의원 개폐업 빅데이터</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">G-INDEX</div>
+                        <div class="stat-label">메디컬 묘자리 징크스 탐지 알고리즘</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4대 RED-FLAG</div>
+                        <div class="stat-label">의료법·소방법·인허가 오토 오딧</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0ms FNV-1a</div>
+                        <div class="stat-label">초저지연 지오로케이션 캐싱</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Problem Section -->
+        <section id="problem">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-eyebrow">The Medical Opening Gap</span>
+                    <h2 class="section-title">왜 일반 상권 분석 툴로는<br>병원 개원의 실패를 막지 못할까요?</h2>
+                    <p class="section-desc">
+                        일반 카페나 음식점과 병의원은 인허가, 시설 규제, 타겟 환자층, 수익 구조가 완전히 다릅니다.<br>
+                        유동인구 중심의 낡은 상권 분석이 의사들의 수억 원대 개원 실패를 부르고 있습니다.
+                    </p>
+                </div>
+
+                <div class="problem-grid">
+                    <div class="problem-card danger">
+                        <div class="problem-icon-wrap">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <h3 class="problem-title">의료법·소방법 인허가 반려</h3>
+                        <p class="problem-text">
+                            의료법 제20조 제5항(원내약국 불허), 바닥면적 500㎡ 용도변경 규제, 직통계단 2개소, 스프링클러, 침대용 EV 의무 등 계약 후 인허가가 거부되면 수억 원의 인테리어 비용이 그대로 매몰됩니다.
+                        </p>
+                    </div>
+
+                    <div class="problem-card warn">
+                        <div class="problem-icon-wrap">
+                            <i class="fa-solid fa-skull"></i>
+                        </div>
+                        <h3 class="problem-title">35년 연속 폐업 터 (Graveyard Spot)</h3>
+                        <p class="problem-text">
+                            동일 건물 특정 호실에서 의원이나 약국이 3~5년 주기로 연쇄 폐업하는 자리가 존재합니다. 보이지 않는 동선 단절, 주차 대수 한계, 엘리베이터 병목으로 인한 '묘자리 징크스'는 일반 상권 툴에서 결코 드러나지 않습니다.
+                        </p>
+                    </div>
+
+                    <div class="problem-card">
+                        <div class="problem-icon-wrap">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <h3 class="problem-title">진료과별 환자수 BEP 부재</h3>
+                        <p class="problem-text">
+                            내과, 정형외과, 피부과는 1인당 처방 단가와 비급여 비중이 전혀 다릅니다. 단순 인구수만 보고 개원했다가 "하루에 최소 몇 명의 환자를 봐야 흑자인가?"라는 손익분기점을 못 맞춰 폐업에 이르게 됩니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Killer Features Section -->
+        <section id="features" style="background: rgba(10, 16, 32, 0.4); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-eyebrow">4 Core Clinical Engines</span>
+                    <h2 class="section-title">개원 리스크를 0%로 수렴시키는<br>ClinicSpot 4대 킬러 엔진</h2>
+                    <p class="section-desc">
+                        아이디어에서 상용 배포까지 단 2주 만에 완성된 메디컬 특화 데이터 인텔리전스 명세입니다.
+                    </p>
+                </div>
+
+                <div class="features-grid">
+                    <!-- Feature 1 -->
+                    <div class="feature-box">
+                        <span class="feature-num">01</span>
+                        <div class="feature-icon-wrap">
+                            <i class="fa-solid fa-x-ray"></i>
+                        </div>
+                        <h3 class="feature-title">X-Ray 배후 수요 & 진료과별 유효 환자군 분석</h3>
+                        <p class="feature-desc">
+                            내과, 이비인후과, 소아청소년과, 정형외과/신경외과, 피부과, 안과, 치과, 한의원 8대 진료과별 타겟 인구수 대비 의사 1인당 유효 환자수를 정밀 추정합니다. 심평원(HIRA) 2025 외래 다빈도 20대 질환 통계와 1회당 평균 진료비 단가를 실시간 맵핑합니다.
+                        </p>
+                        <div class="feature-pills">
+                            <span class="feature-pill">8대 진료과 세분화</span>
+                            <span class="feature-pill">HIRA 2025 외래 질환 단가</span>
+                            <span class="feature-pill">의사 1인당 환자수 산출</span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="feature-box">
+                        <span class="feature-num">02</span>
+                        <div class="feature-icon-wrap">
+                            <i class="fa-solid fa-monument"></i>
+                        </div>
+                        <h3 class="feature-title">35년 병의원 폐업 G-Index (Graveyard Spot)</h3>
+                        <p class="feature-desc">
+                            특정 건물 특정 층/호실의 1990년대 이후 35년간 병의원·약국 개폐업 주기, 평균 생존 개월 수, 연쇄 폐업 횟수를 분석하여 자리 징크스를 수치화한 G-Index 점수를 산출합니다. 실패가 반복되는 악성 호실을 임대차 계약 전 원천 차단합니다.
+                        </p>
+                        <div class="feature-pills">
+                            <span class="feature-pill">35년 개폐업 주기 추적</span>
+                            <span class="feature-pill">G-Index 점수 모델링</span>
+                            <span class="feature-pill">동일 호실 연속 폐업 경보</span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="feature-box">
+                        <span class="feature-num">03</span>
+                        <div class="feature-icon-wrap">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h3 class="feature-title">의료법·소방법·인허가 레드플래그 오토 스크리닝</h3>
+                        <p class="feature-desc">
+                            보건소 인허가 반려 1순위인 의료법 제20조 제5항(원내약국 의혹 및 전용통로 금지), 바닥면적 500㎡(1종 근생 vs 의료시설 용도변경), 직통계단 2개소, 스프링클러, 침대용 EV 설치 의무, 정화조 인구산정 용량 등을 건축물대장 RAG를 통해 0.1초 만에 감지합니다.
+                        </p>
+                        <div class="feature-pills">
+                            <span class="feature-pill">의료법 20조 5항 검증</span>
+                            <span class="feature-pill">500㎡ 용도변경 오딧</span>
+                            <span class="feature-pill">소방법 & 정화조 체크</span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="feature-box">
+                        <span class="feature-num">04</span>
+                        <div class="feature-icon-wrap">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">외래 환자수 BEP & 적정 임대료 시뮬레이터</h3>
+                        <p class="feature-desc">
+                            보증금, 월 임대료, 관리비, 의사·간호사 인건비, 의료기기 리스비, 감가상각비를 입력하면 "하루 최소 몇 명의 외래 환자를 진료해야 손익분기점에 도달하는가?"를 즉각 시뮬레이션합니다. 국토부 상업용 부동산 실거래가 DB 기반으로 적정 임대료 범위도 교차 검증합니다.
+                        </p>
+                        <div class="feature-pills">
+                            <span class="feature-pill">일일 외래 환자수 BEP</span>
+                            <span class="feature-pill">국토부 실거래가 벤치마크</span>
+                            <span class="feature-pill">A4 1-Page PDF 원클릭</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Architecture Section -->
+        <section id="architecture">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-eyebrow">Enterprise-Grade Technical Specs</span>
+                    <h2 class="section-title">Zero-Latency 공간 연산 &<br>공공데이터 멀티 RAG 파이프라인</h2>
+                    <p class="section-desc">
+                        국토부, 행안부, 심평원 공공 API의 복잡한 스키마를 고속 정규화하여 0초에 수렴하는 사용자 경험을 구현했습니다.
+                    </p>
+                </div>
+
+                <div class="arch-container">
+                    <div class="arch-diagram">
+                        <div class="arch-step">
+                            <span class="arch-step-badge">STEP 01</span>
+                            <h4 class="arch-step-title">공간 쿼리 & 정밀 주소</h4>
+                            <p class="arch-step-desc">Naver Maps API v3 Geocoder & Dynamic HD Map (Leaflet 폴백 지원)</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="arch-step-badge">STEP 02</span>
+                            <h4 class="arch-step-title">32-bit FNV-1a 캐시</h4>
+                            <p class="arch-step-desc">위경도 좌표 기반 0ms 클러스터 해시 생성 및 Next.js Data Cache 결합</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="arch-step-badge">STEP 03</span>
+                            <h4 class="arch-step-title">공공데이터 RAG 엔진</h4>
+                            <p class="arch-step-desc">심평원 v2 병원정보, 국토부 건축물대장, 행안부 인구통계, 상가 실거래가 동시 매칭</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="arch-step-badge">STEP 04</span>
+                            <h4 class="arch-step-title">A4 Vector PDF 생성</h4>
+                            <p class="arch-step-desc">개원 세무·금융 심사 제출용 고해상도 벡터 PDF 즉시 인쇄 (@media print)</p>
+                        </div>
+                    </div>
+
+                    <div class="tech-tags-row">
+                        <div class="tech-tag"><i class="fa-brands fa-react"></i> Next.js 15 (React 19, TypeScript)</div>
+                        <div class="tech-tag"><i class="fa-solid fa-map-location-dot"></i> Naver Maps JavaScript API v3</div>
+                        <div class="tech-tag"><i class="fa-solid fa-database"></i> 32-bit FNV-1a Spatial Hash Engine</div>
+                        <div class="tech-tag"><i class="fa-solid fa-hospital"></i> HIRA Outpatient BigData 2025</div>
+                        <div class="tech-tag"><i class="fa-solid fa-building"></i> MOLIT BldRgstHub Architectural Ledger</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monetization & Pipeline Section -->
+        <section id="monetization" style="background: rgba(10, 16, 32, 0.4); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-eyebrow">Business Pipeline</span>
+                    <h2 class="section-title">건당 10만원대 리포트에서<br>수천만원대 B2B 파트너십까지</h2>
+                    <p class="section-desc">
+                        고소득 전문직 의사 타겟의 고단가 수익화 모델을 설계했습니다.
+                    </p>
+                </div>
+
+                <div class="pipeline-grid">
+                    <div class="pipeline-card">
+                        <span class="pipeline-tag">B2C PREMIUM</span>
+                        <h4 class="pipeline-title">심층 개원 리스크 진단서</h4>
+                        <p class="pipeline-desc">
+                            기본 진단 무료 제공 후, 건물 등기부·건축물대장 전수 분석, 층별 소방법 상세 검토서, 금융권 제출용 10-Page 상세 리포트를 건당 99,000원에 유료 결제합니다.
+                        </p>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <span class="pipeline-tag">B2B PARTNERSHIP</span>
+                        <h4 class="pipeline-title">병의원 전문 인테리어 매칭</h4>
+                        <p class="pipeline-desc">
+                            인허가 검증이 완료된 상권에 대해 검증된 병의원 전문 인테리어 시공사 및 소방 감리 파트너사를 독점 중개하고 공사비의 3~5% 수수료를 수취합니다.
+                        </p>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <span class="pipeline-tag">FINANCIAL SYNERGY</span>
+                        <h4 class="pipeline-title">의료기기 리스 & 닥터론 연계</h4>
+                        <p class="pipeline-desc">
+                            BEP 시뮬레이션 데이터를 기반으로 제1금융권 닥터론(개원 대출) 및 고가 의료기기 리스사와의 API 제휴를 통해 금융 유치 수수료를 확보합니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom CTA Section -->
+        <section class="bottom-cta-section">
+            <div class="container">
+                <div class="cta-banner">
+                    <h2>성공하는 자리보다<br>망하지 않는 자리를 먼저 검증하세요</h2>
+                    <p>수억 원의 인테리어 계약서에 서명하기 전 단 30초, ClinicSpot의 메디컬 리스크 백신을 무료로 체험해 보세요.</p>
+                    <a href="https://clinicspot.trinitycorelabs.com" target="_blank" rel="noopener noreferrer" class="btn-primary-glow">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>ClinicSpot 무료 개원 입지 진단 시작하기 🚀</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <img src="/logo_transparent.png" alt="Trinity Core Labs">
+                    <span>Trinity Core Labs</span>
+                    <span style="color: var(--text-muted); font-weight: 400; font-size: 13px;">| An Agile AI Studio Making the Impossible Possible</span>
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); text-align: right;" class="footer-meta-block">
+                    <div style="margin-bottom: 4px;">
+                        Inquiries: <a href="mailto:contact@trinitycorelabs.com" style="color: #94A3B8; text-decoration: none; border-bottom: 1px dotted #64748B;">contact@trinitycorelabs.com</a>
+                    </div>
+                    <div>&copy; 2026 Trinity Core Labs. All rights reserved.</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

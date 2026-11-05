@@ -2,6 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/autosound",
+      "destination": "/soundscanner",
+      "permanent": false
+    },
+    {
+      "source": "/autosound.html",
+      "destination": "/soundscanner",
+      "permanent": false
+    },
+    {
       "source": "/aptapt",
       "destination": "/aptapt/intro",
       "permanent": false
