@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Trinity Core Labs · 통합 Analytics 어드민</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050810;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-soft: rgba(15, 23, 42, 0.52);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(59, 130, 246, 0.42);
+      --blue: #38bdf8;
+      --emerald: #10b981;
+      --purple: #a78bfa;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(167, 139, 250, 0.08), transparent 45%);
+      color: var(--text);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--blue);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .login-wrap {
+      max-width: 420px;
+      margin: 72px auto;
+    }
+
+    .login-wrap h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .login-wrap p {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .input:focus {
+      border-color: var(--blue);
+    }
+
+    .error-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .project-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .project-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .realtime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .mini-stat strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .chart-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .chart-tooltip {
+      font-size: 11.5px;
+      color: var(--blue);
+      font-weight: 600;
+      min-height: 17px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .path-cell {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .title-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meta-footer {
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <a href="/" style="font-weight:800;color:var(--blue);font-size:14px;">← Trinity Core Labs</a>
+        <span class="brand-badge">ADMIN · GA4</span>
+        <h1>통합 트래픽 대시보드</h1>
+      </div>
+
+      <div id="dashboardControls" class="controls hidden">
+        <button type="button" class="btn active" data-days="7">최근 7일</button>
+        <button type="button" class="btn" data-days="30">최근 30일</button>
+        <button type="button" class="btn" id="refreshBtn">새로고침</button>
+        <button type="button" class="btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </header>
+
+    <section id="loginSection" class="card login-wrap">
+      <h2>관리자 인증</h2>
+      <p>Aptapt 및 SoundScanner의 GA4 통합 수치를 조회하려면 관리자 비밀번호를 입력하세요.</p>
+      <div id="loginError" class="error-box hidden"></div>
+      <form id="loginForm">
+        <input
+          id="passwordInput"
+          type="password"
+          class="input"
+          placeholder="관리자 비밀번호 (ADMIN_DASHBOARD_PASSWORD)"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;padding:11px;">
+          대시보드 열기
+        </button>
+      </form>
+    </section>
+
+    <main id="dashboardSection" class="hidden">
+      <div id="globalError" class="error-box hidden"></div>
+
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">실시간 활성 사용자 (최근 30분)</div>
+          <div class="kpi-value" id="kpiRealtime" style="color:var(--emerald);">-</div>
+          <div class="kpi-sub">Aptapt + SoundScanner 합계</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">활성 사용자 (<span class="period-label">7</span>일)</div>
+          <div class="kpi-value" id="kpiUsers" style="color:var(--blue);">-</div>
+          <div class="kpi-sub">GA4 속성 합계</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">페이지뷰 (<span class="period-label">7</span>일)</div>
+          <div class="kpi-value" id="kpiViews" style="color:var(--purple);">-</div>
+          <div class="kpi-sub">총 screenPageViews</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">세션 수 (<span class="period-label">7</span>일)</div>
+          <div class="kpi-value" id="kpiSessions">-</div>
+          <div class="kpi-sub">총 sessions</div>
+        </div>
+      </section>
+
+      <section id="projectsGrid" class="projects-grid"></section>
+
+      <div class="meta-footer">
+        <span id="generatedAtText">데이터 기준: -</span>
+        <span>※ GA4 신규 속성은 첫 집계까지 최대 24~48시간 지연될 수 있습니다.</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = "tcl_admin_ga4_token";
+      let currentDays = 7;
+
+      const loginSection = document.getElementById("loginSection");
+      const dashboardSection = document.getElementById("dashboardSection");
+      const dashboardControls = document.getElementById("dashboardControls");
+      const loginForm = document.getElementById("loginForm");
+      const passwordInput = document.getElementById("passwordInput");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const loginError = document.getElementById("loginError");
+      const globalError = document.getElementById("globalError");
+      const projectsGrid = document.getElementById("projectsGrid");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const dayButtons = Array.from(document.querySelectorAll("[data-days]"));
+
+      const PROJECT_THEME = {
+        aptapt: { color: "#38bdf8", label: "aptapt.trinitycorelabs.com" },
+        soundscanner: { color: "#10b981", label: "trinitycorelabs.com/soundscanner" },
+      };
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString("ko-KR");
+      }
+
+      function showError(el, msg) {
+        if (!msg) {
+          el.classList.add("hidden");
+          el.textContent = "";
+          return;
+        }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function setLoggedInView(isLoggedIn) {
+        loginSection.classList.toggle("hidden", isLoggedIn);
+        dashboardSection.classList.toggle("hidden", !isLoggedIn);
+        dashboardControls.classList.toggle("hidden", !isLoggedIn);
+      }
+
+      function createDailyChart(daily, accentColor, tooltipEl) {
+        const box = document.createElement("div");
+        if (!daily || daily.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "height:120px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted);";
+          empty.textContent = "선택한 기간에 일별 트래픽 데이터가 없습니다.";
+          box.appendChild(empty);
+          return box;
+        }
+
+        const width = 480;
+        const height = 135;
+        const padLeft = 8;
+        const padRight = 8;
+        const padTop = 10;
+        const padBottom = 22;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const maxVal = Math.max(1, ...daily.map((d) => Math.max(d.screenPageViews, d.activeUsers)));
+        const step = plotW / daily.length;
+        const barW = Math.max(4, Math.min(22, step * 0.6));
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "135");
+        svg.style.display = "block";
+
+        daily.forEach((d, i) => {
+          const cx = padLeft + step * i + step / 2;
+          const viewH = Math.max(2, (d.screenPageViews / maxVal) * plotH);
+          const userH = Math.max(2, (d.activeUsers / maxVal) * plotH);
+
+          const viewRect = document.createElementNS(svgNS, "rect");
+          viewRect.setAttribute("x", (cx - barW / 2).toFixed(1));
+          viewRect.setAttribute("y", (padTop + plotH - viewH).toFixed(1));
+          viewRect.setAttribute("width", barW.toFixed(1));
+          viewRect.setAttribute("height", viewH.toFixed(1));
+          viewRect.setAttribute("rx", "3");
+          viewRect.setAttribute("fill", accentColor);
+          viewRect.setAttribute("fill-opacity", "0.32");
+          svg.appendChild(viewRect);
+
+          const userRect = document.createElementNS(svgNS, "rect");
+          userRect.setAttribute("x", (cx - barW / 2).toFixed(1));
+          userRect.setAttribute("y", (padTop + plotH - userH).toFixed(1));
+          userRect.setAttribute("width", barW.toFixed(1));
+          userRect.setAttribute("height", userH.toFixed(1));
+          userRect.setAttribute("rx", "3");
+          userRect.setAttribute("fill", accentColor);
+          userRect.setAttribute("fill-opacity", "0.92");
+          svg.appendChild(userRect);
+
+          const showLabel = daily.length <= 10 || i === 0 || i === daily.length - 1 || i % Math.ceil(daily.length / 6) === 0;
+          if (showLabel) {
+            const label = document.createElementNS(svgNS, "text");
+            label.setAttribute("x", cx.toFixed(1));
+            label.setAttribute("y", String(height - 5));
+            label.setAttribute("text-anchor", "middle");
+            label.setAttribute("fill", "#64748b");
+            label.setAttribute("font-size", "9.5");
+            label.textContent = d.label;
+            svg.appendChild(label);
+          }
+
+          const hit = document.createElementNS(svgNS, "rect");
+          hit.setAttribute("x", (padLeft + step * i).toFixed(1));
+          hit.setAttribute("y", "0");
+          hit.setAttribute("width", step.toFixed(1));
+          hit.setAttribute("height", String(height));
+          hit.setAttribute("fill", "transparent");
+          hit.style.cursor = "crosshair";
+          hit.addEventListener("mouseenter", () => {
+            tooltipEl.textContent = `${d.label} · 사용자 ${fmtNum(d.activeUsers)}명 · 조회 ${fmtNum(d.screenPageViews)}회 · 세션 ${fmtNum(d.sessions)}`;
+          });
+          svg.appendChild(hit);
+        });
+
+        svg.addEventListener("mouseleave", () => {
+          tooltipEl.textContent = "막대에 마우스를 올리면 일별 상세가 표시됩니다";
+        });
+
+        box.appendChild(svg);
+        return box;
+      }
+
+      function renderProjectCard(proj) {
+        const theme = PROJECT_THEME[proj.key] || { color: "#38bdf8", label: "" };
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "project-head";
+
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "project-title";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = theme.color;
+        title.appendChild(dot);
+        title.appendChild(document.createTextNode(proj.name));
+
+        const subUrl = document.createElement("div");
+        subUrl.style.cssText = "font-size:11.5px;color:var(--text-muted);margin-top:2px;";
+        subUrl.textContent = theme.label;
+
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(subUrl);
+
+        const pill = document.createElement("div");
+        pill.className = "realtime-pill";
+        pill.textContent = `실시간 ${fmtNum(proj.realtimeActiveUsers)}명`;
+
+        head.appendChild(titleWrap);
+        head.appendChild(pill);
+        card.appendChild(head);
+
+        if (!proj.configured || proj.error) {
+          const msg = document.createElement("div");
+          msg.className = "error-box";
+          msg.textContent = proj.error || "속성 ID가 설정되지 않았습니다.";
+          card.appendChild(msg);
+        }
+
+        const miniGrid = document.createElement("div");
+        miniGrid.className = "mini-stats";
+        [
+          ["활성 사용자", fmtNum(proj.totals.activeUsers)],
+          ["페이지뷰", fmtNum(proj.totals.screenPageViews)],
+          ["세션", fmtNum(proj.totals.sessions)],
+        ].forEach(([label, val]) => {
+          const item = document.createElement("div");
+          item.className = "mini-stat";
+          const s = document.createElement("span");
+          s.textContent = label;
+          const b = document.createElement("strong");
+          b.textContent = val;
+          item.appendChild(s);
+          item.appendChild(b);
+          miniGrid.appendChild(item);
+        });
+        card.appendChild(miniGrid);
+
+        const chartBox = document.createElement("div");
+        chartBox.className = "chart-box";
+        const chartHead = document.createElement("div");
+        chartHead.className = "chart-head";
+        const chartTitle = document.createElement("span");
+        chartTitle.textContent = "일별 추이 (진한색: 사용자 · 연한색: 조회수)";
+        const tooltipEl = document.createElement("span");
+        tooltipEl.className = "chart-tooltip";
+        tooltipEl.textContent = "막대에 마우스를 올리면 일별 상세가 표시됩니다";
+        chartHead.appendChild(chartTitle);
+        chartHead.appendChild(tooltipEl);
+        chartBox.appendChild(chartHead);
+        chartBox.appendChild(createDailyChart(proj.daily, theme.color, tooltipEl));
+        card.appendChild(chartBox);
+
+        const tableTitle = document.createElement("div");
+        tableTitle.style.cssText = "font-size:12px;font-weight:700;margin-bottom:8px;color:var(--text-sub);";
+        tableTitle.textContent = "인기 페이지 Top 5";
+        card.appendChild(tableTitle);
+
+        if (!proj.topPages || proj.topPages.length === 0) {
+          const emptyPages = document.createElement("div");
+          emptyPages.style.cssText = "font-size:12px;color:var(--text-muted);padding:10px 0;";
+          emptyPages.textContent = "집계된 페이지 조회 데이터가 없습니다.";
+          card.appendChild(emptyPages);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          const table = document.createElement("table");
+          const thead = document.createElement("thead");
+          const hr = document.createElement("tr");
+          ["경로", "조회수", "사용자"].forEach((h, idx) => {
+            const th = document.createElement("th");
+            if (idx > 0) th.className = "num";
+            th.textContent = h;
+            hr.appendChild(th);
+          });
+          thead.appendChild(hr);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          proj.topPages.forEach((p) => {
+            const tr = document.createElement("tr");
+            const tdPath = document.createElement("td");
+            tdPath.className = "path-cell";
+            tdPath.title = p.path;
+            tdPath.appendChild(document.createTextNode(p.path));
+            const sub = document.createElement("span");
+            sub.className = "title-sub";
+            sub.textContent = p.title;
+            tdPath.appendChild(sub);
+
+            const tdViews = document.createElement("td");
+            tdViews.className = "num";
+            tdViews.textContent = fmtNum(p.screenPageViews);
+
+            const tdUsers = document.createElement("td");
+            tdUsers.className = "num";
+            tdUsers.textContent = fmtNum(p.activeUsers);
+
+            tr.appendChild(tdPath);
+            tr.appendChild(tdViews);
+            tr.appendChild(tdUsers);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          card.appendChild(wrap);
+        }
+
+        return card;
+      }
+
+      function renderDashboard(data) {
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const sumRealtime = projects.reduce((a, p) => a + (p.realtimeActiveUsers || 0), 0);
+        const sumUsers = projects.reduce((a, p) => a + (p.totals?.activeUsers || 0), 0);
+        const sumViews = projects.reduce((a, p) => a + (p.totals?.screenPageViews || 0), 0);
+        const sumSessions = projects.reduce((a, p) => a + (p.totals?.sessions || 0), 0);
+
+        document.getElementById("kpiRealtime").textContent = `${fmtNum(sumRealtime)}명`;
+        document.getElementById("kpiUsers").textContent = `${fmtNum(sumUsers)}명`;
+        document.getElementById("kpiViews").textContent = fmtNum(sumViews);
+        document.getElementById("kpiSessions").textContent = fmtNum(sumSessions);
+        document.querySelectorAll(".period-label").forEach((el) => {
+          el.textContent = String(data.days || currentDays);
+        });
+
+        projectsGrid.innerHTML = "";
+        projects.forEach((proj) => {
+          projectsGrid.appendChild(renderProjectCard(proj));
+        });
+
+        const updated = data.generatedAt ? new Date(data.generatedAt).toLocaleString("ko-KR") : "-";
+        document.getElementById("generatedAtText").textContent = `마지막 조회: ${updated}`;
+      }
+
+      async function loadAnalytics(token, days) {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "불러오는 중...";
+        showError(globalError, "");
+
+        try {
+          const res = await fetch(`/api/ga4?days=${days}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const json = await res.json().catch(() => ({}));
+
+          if (res.status === 401) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            setLoggedInView(false);
+            showError(loginError, json.error || "인증이 만료되었습니다. 다시 로그인해 주세요.");
+            return false;
+          }
+
+          if (!res.ok) {
+            setLoggedInView(true);
+            showError(globalError, json.error || `요청 실패 (HTTP ${res.status})`);
+            return false;
+          }
+
+          setLoggedInView(true);
+          renderDashboard(json);
+          return true;
+        } catch (err) {
+          showError(globalError, err instanceof Error ? err.message : "네트워크 오류가 발생했습니다.");
+          return false;
+        } finally {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "새로고침";
+        }
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const token = passwordInput.value.trim();
+        if (!token) return;
+        showError(loginError, "");
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "확인 중...";
+        const ok = await loadAnalytics(token, currentDays);
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "대시보드 열기";
+        if (ok) {
+          sessionStorage.setItem(TOKEN_KEY, token);
+          passwordInput.value = "";
+        }
+      });
+
+      dayButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const days = Number(btn.dataset.days) === 30 ? 30 : 7;
+          currentDays = days;
+          dayButtons.forEach((b) => b.classList.toggle("active", Number(b.dataset.days) === days));
+          const token = sessionStorage.getItem(TOKEN_KEY);
+          if (token) loadAnalytics(token, currentDays);
+        });
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (token) loadAnalytics(token, currentDays);
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setLoggedInView(false);
+        showError(loginError, "");
+      });
+
+      const savedToken = sessionStorage.getItem(TOKEN_KEY);
+      if (savedToken) {
+        loadAnalytics(savedToken, currentDays);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -12,3 +12,11 @@ Thumbs.db
 # OS specific temporary files
 *.tmp
 *.log
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+.vercel
+.env*
+!.env.example
