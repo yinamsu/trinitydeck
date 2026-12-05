@@ -29,4 +29,4 @@ Disallow: /8
 Disallow: /9
 Disallow: /10
 
-Sitemap: https://trinitycorelabs.com/sitemap.xml
+Sitemap: https://www.trinitycorelabs.com/sitemap.xml
