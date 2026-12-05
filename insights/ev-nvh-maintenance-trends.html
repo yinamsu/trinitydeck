@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전기차·하이브리드 시대의 차량 소음(NVH) 변화: 감속기·회생제동·하체 관리 포인트 | Trinity Core Labs</title>
+    <meta name="description" content="엔진이 사라진 전기차와 하이브리드 차량에서 새롭게 부각되는 VESS·인버터·냉각 펌프 정상 소음과 실제 수리 대상인 감속기 베어링·어퍼암·브레이크 녹 소음을 구분합니다.">
+    <link rel="canonical" href="https://trinitycorelabs.com/insights/ev-nvh-maintenance-trends">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="전기차·하이브리드 시대의 차량 소음(NVH) 변화와 관리 포인트">
+    <meta property="og:description" content="전동화 차량의 정상 작동음과 보증 점검이 필요한 감속기·하체·브레이크 이상 소음 비교 분석.">
+    <meta property="og:url" content="https://trinitycorelabs.com/insights/ev-nvh-maintenance-trends">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2977797983547402"
+         crossorigin="anonymous"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "전기차·하이브리드 시대의 차량 소음(NVH) 변화: 엔진이 사라진 뒤 부각되는 하체·감속기·브레이크 관리 포인트",
+          "datePublished": "2026-12-03",
+          "dateModified": "2026-12-05",
+          "author": { "@type": "Organization", "name": "Trinity Core Labs" },
+          "publisher": { "@type": "Organization", "name": "Trinity Core Labs", "url": "https://trinitycorelabs.com" },
+          "mainEntityOfPage": "https://trinitycorelabs.com/insights/ev-nvh-maintenance-trends"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://trinitycorelabs.com" },
+            { "@type": "ListItem", "position": 2, "name": "인사이트", "item": "https://trinitycorelabs.com/insights" },
+            { "@type": "ListItem", "position": 3, "name": "전기차·하이브리드 NVH 변화", "item": "https://trinitycorelabs.com/insights/ev-nvh-maintenance-trends" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/editorial.css">
+</head>
+<body>
+    <div class="bg-glow">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="article-shell">
+        <header class="top-bar">
+            <a href="/" class="brand">
+                <img src="/logo_final.png" alt="Trinity Core Labs" class="brand-logo">
+                <span>Trinity Core Labs</span>
+            </a>
+            <nav class="nav-links" aria-label="주요 메뉴">
+                <a href="/" class="nav-link">홈</a>
+                <a href="/insights" class="nav-link active">인사이트</a>
+                <a href="/about" class="nav-link">스튜디오 소개</a>
+                <a href="mailto:contact@trinitycorelabs.com" class="contact-pill">contact@trinitycorelabs.com</a>
+            </nav>
+        </header>
+
+        <article class="prose">
+            <div class="breadcrumb">
+                <a href="/">홈</a><span>/</span>
+                <a href="/insights">인사이트</a><span>/</span>
+                <span>전동화 · NVH 관리</span>
+            </div>
+
+            <header class="article-header">
+                <div class="article-meta">
+                    <span class="badge-pill">전동화 · 차량 NVH</span>
+                    <span>업데이트 2026-12-05</span>
+                    <span>·</span>
+                    <span>약 6분 읽기</span>
+                </div>
+                <h1 class="article-title">전기차·하이브리드 시대의 차량 소음(NVH) 변화: 엔진이 사라진 뒤 부각되는 하체·감속기·브레이크 관리 포인트</h1>
+                <p class="article-lead">
+                    내연기관에서 전기차(EV)·하이브리드(HEV)로 전환되면 엔진의 폭발음과 배기음이 사라지면서 차가 무조건 조용해질 것이라 기대하기 쉽습니다. 하지만 실제로는 마스킹(소음 가림) 효과가 사라져 기존에 묻혀 있던 소리가 더 선명해지고 새로운 전동화 계통 특유의 소음이 전면에 나타납니다.
+                </p>
+            </header>
+
+            <section>
+                <h2>1. 마스킹 효과의 소멸: 조용해질수록 더 잘 들리는 소음들</h2>
+                <p>
+                    내연기관 차량은 공회전 시에도 수십 Hz에서 수백 Hz에 이르는 연속적인 엔진 연소음과 진동이 실내 배경음(Background Noise) 역할을 합니다. 덕분에 공조기 블로워 모터의 미세한 베어링 소리나 노면 타이어 마찰음, 대시보드 플라스틱의 작은 떨림은 상당 부분 엔진 소리에 묻혀 운전자 귀까지 크게 들리지 않았습니다.
+                </p>
+                <p>
+                    반면 전기차나 EV 주행 모드 상태의 하이브리드 차량에서는 이 배경음이 거의 0에 가깝게 줄어듭니다. 그 결과 에어컨 송풍 1단에서 나는 <a href="https://soundscanner.trinitycorelabs.com/guides/ac-blower-motor-chirp" class="inline-link">블로워 모터 귀뚜라미 소음</a>이나 트렁크 내장재 마찰음, 타이어 로드 노이즈가 훨씬 날카롭고 크게 인지되는 특징이 나타납니다.
+                </p>
+            </section>
+
+            <section>
+                <h2>2. 전동화 차량에서 정상으로 봐야 할 소리 vs 점검 대상 소리</h2>
+                <p>
+                    사운드스캐너에 들어오는 전기차·하이브리드 문의 데이터를 보면 정상적인 작동음을 고장으로 오인하는 사례와, 반대로 초기 감속기 이상을 방치하는 사례가 뚜렷하게 나뉩니다. 아래 기준으로 먼저 구분해 볼 수 있습니다.
+                </p>
+                <ul class="checklist">
+                    <li><strong>정상 작동음 — 저속 VESS/AVAS 가상주행음 &amp; 열관리 펌프:</strong> 시속 30km 이하 저속·후진 시 들리는 우주선 같은 웅~ 소리(법규상 보행자 경고음), 급속충전이나 여름철 정차 중 하부에서 세게 도는 냉각 팬·히트펌프 작동음은 정상입니다.</li>
+                    <li><strong>정상 작동음 — 회생제동 인버터 고주파:</strong> 가감속 전환 시 짧게 스치는 미세한 삐이~ 전자음은 전력 변환 스위칭 과정에서 자연스럽게 발생합니다.</li>
+                    <li><strong>점검 대상 — 감속기(리덕션 기어) 베어링 와인 노이즈:</strong> 시속 30~70km 구간에서 엑셀을 살짝 밟거나 회생제동으로 감속할 때 부하에 맞춰 웅웅거리거나 쇠 구슬 갈리는 따다닥·지르륵 소리가 도드라진다면 감속기 오일 오염 및 베어링 손상 점검이 필요합니다.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>3. 배터리 중량과 회생제동이 만드는 하체·브레이크 소음 패턴</h2>
+                <p>
+                    전기차는 대용량 배터리 팩이 바닥에 탑재되어 동급 내연기관 차량 대비 공차중량이 300~500kg가량 더 무겁습니다. 또한 전기 모터 특성상 정지 상태에서부터 최대 토크가 즉각 바퀴로 전달됩니다. 이로 인해 과속방지턱을 넘거나 급선회할 때 전륜·후륜 서스펜션 볼조인트와 부싱에 걸리는 하중이 훨씬 커서 하체 찌걱·덜컹 소음이 더 이른 시기에 나타날 수 있습니다.
+                </p>
+                <p>
+                    동시에 마찰 브레이크 대신 회생제동을 주로 사용하기 때문에 브레이크 디스크 표면에 수분 녹과 분진이 굳어 저속 정차 직전에 <a href="https://soundscanner.trinitycorelabs.com/guides/brake-pad-screech" class="inline-link">끼이익·뿌드득 쇳소리</a>가 나는 빈도도 높습니다. 자세한 모델별 특징은 사운드스캐너의 <a href="https://soundscanner.trinitycorelabs.com/guides/ev-hybrid-noise-guide" class="inline-link">전기차·하이브리드 소음 가이드</a>와 <a href="https://soundscanner.trinitycorelabs.com/defects/tesla-ev" class="inline-link">테슬라·전기차 고질병 사전</a>에서 확인하실 수 있습니다.
+                </p>
+                <div class="callout">
+                    <div class="callout-title">고전압 동력계 보증 기간 내 증상 기록의 중요성</div>
+                    <p>전기차 구동모터·감속기·인버터 계통은 대부분 긴 동력계 보증 기간(예: 10년/16만 km 등)이 적용됩니다. 감속기 특유의 부하 연동 소음이 들리기 시작했다면 보증이 끝나기 전에 5초 녹음 파일과 발생 속도 구간을 기록해 공식 서비스센터 점검을 받아 두는 것이 현명합니다.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>4. 전동화 오너를 위한 계절별 NVH · 소모품 점검 루틴</h2>
+                <p>
+                    전기차와 하이브리드 차량은 엔진오일 교환 주기가 없거나 길어진 만큼 리프트에 차를 띄워 하부를 살펴볼 기회도 함께 줄어듭니다. 따라서 6개월 또는 1만 km마다 타이어 위치 교환과 함께 전륜 어퍼암·활대링크 부싱의 찢어짐 여부, 감속기 드레인 볼트 주변 누유, 브레이크 디스크 내측 녹 상태를 한 번씩 점검하는 습관이 큰 수리비를 막아 줍니다.
+                </p>
+                <p>
+                    특히 겨울철 영하권에서는 배터리 열관리 히트펌프 작동음이 커지고 서스펜션 고무 부싱이 경화되어 방지턱 소음이 일시적으로 도드라질 수 있습니다. 소음이 지속된다면 안전한 장소에 정차한 뒤 사운드스캐너로 5초 녹음을 진행해 증상을 기록해 두세요.
+                </p>
+            </section>
+
+            <section class="cta-box">
+                <h2>전기차·하이브리드 소음 가이드와 샘플 오디오를 확인해 보세요</h2>
+                <p>사운드스캐너에서 전동화 차종별 고질병 패턴과 대표 소음 체크리스트를 바로 열람할 수 있습니다.</p>
+                <div class="cta-actions">
+                    <a href="https://soundscanner.trinitycorelabs.com/guides/ev-hybrid-noise-guide" class="btn-primary">EV·하이브리드 가이드 ↗</a>
+                    <a href="https://soundscanner.trinitycorelabs.com/defects/tesla-ev" class="btn-secondary">테슬라·EV 고질병 사전 ↗</a>
+                </div>
+            </section>
+        </article>
+
+        <footer class="site-footer">
+            <span>&copy; 2026 Trinity Core Labs (대표 이남수)</span>
+            <div class="footer-links">
+                <a href="/">홈</a>
+                <a href="/insights">인사이트 목록</a>
+                <a href="/about">스튜디오 소개</a>
+                <a href="/privacy">개인정보처리방침</a>
+                <a href="/terms">이용약관</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

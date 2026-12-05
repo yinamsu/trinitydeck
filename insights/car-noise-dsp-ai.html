@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트폰 5초 녹음으로 자동차 고장 소음을 판별하는 법: 음향 리듬 DSP와 AI 2단계 아키텍처 | Trinity Core Labs</title>
+    <meta name="description" content="엔진·하체·제동 소음의 주파수 대역과 타격 주기(IOI)를 DSP로 정량 추출한 뒤 차종별 고질병 후보와 결합해 오판을 줄이는 사운드스캐너 분석 아키텍처를 설명합니다.">
+    <link rel="canonical" href="https://trinitycorelabs.com/insights/car-noise-dsp-ai">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="스마트폰 5초 녹음으로 자동차 고장 소음을 판별하는 법: 음향 리듬 DSP와 AI 2단계 아키텍처">
+    <meta property="og:description" content="음향 리듬 DSP 텔레메트리와 차종별 고질병 숏리스팅을 결합한 2단계 차량 소음 분석 구조.">
+    <meta property="og:url" content="https://trinitycorelabs.com/insights/car-noise-dsp-ai">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2977797983547402"
+         crossorigin="anonymous"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "스마트폰 5초 녹음으로 자동차 고장 소음을 판별하는 법: 음향 리듬 DSP와 AI 2단계 아키텍처",
+          "datePublished": "2026-12-03",
+          "dateModified": "2026-12-05",
+          "author": { "@type": "Organization", "name": "Trinity Core Labs" },
+          "publisher": { "@type": "Organization", "name": "Trinity Core Labs", "url": "https://trinitycorelabs.com" },
+          "mainEntityOfPage": "https://trinitycorelabs.com/insights/car-noise-dsp-ai"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://trinitycorelabs.com" },
+            { "@type": "ListItem", "position": 2, "name": "인사이트", "item": "https://trinitycorelabs.com/insights" },
+            { "@type": "ListItem", "position": 3, "name": "음향 리듬 DSP와 AI 2단계 아키텍처", "item": "https://trinitycorelabs.com/insights/car-noise-dsp-ai" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/editorial.css">
+</head>
+<body>
+    <div class="bg-glow">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="article-shell">
+        <header class="top-bar">
+            <a href="/" class="brand">
+                <img src="/logo_final.png" alt="Trinity Core Labs" class="brand-logo">
+                <span>Trinity Core Labs</span>
+            </a>
+            <nav class="nav-links" aria-label="주요 메뉴">
+                <a href="/" class="nav-link">홈</a>
+                <a href="/insights" class="nav-link active">인사이트</a>
+                <a href="/about" class="nav-link">스튜디오 소개</a>
+                <a href="mailto:contact@trinitycorelabs.com" class="contact-pill">contact@trinitycorelabs.com</a>
+            </nav>
+        </header>
+
+        <article class="prose">
+            <div class="breadcrumb">
+                <a href="/">홈</a><span>/</span>
+                <a href="/insights">인사이트</a><span>/</span>
+                <span>모빌리티 · 음향 DSP</span>
+            </div>
+
+            <header class="article-header">
+                <div class="article-meta">
+                    <span class="badge-pill">모빌리티 · 음향 신호처리</span>
+                    <span>업데이트 2026-12-05</span>
+                    <span>·</span>
+                    <span>약 6분 읽기</span>
+                </div>
+                <h1 class="article-title">스마트폰 5초 녹음으로 자동차 고장 소음을 판별하는 법: 음향 리듬 DSP와 AI 2단계 아키텍처</h1>
+                <p class="article-lead">
+                    자동차에서 나는 이상 소음은 대부분 5초 안팎의 짧은 순간에 정체를 드러내지만, 일반 스마트폰 녹음 파일을 그대로 멀티모달 AI에 전달하면 주변 바람 소리나 사람 말소리에 가려 엉뚱한 부품을 지목하는 한계가 있습니다. 사운드스캐너가 채택한 음향 리듬 DSP와 차종별 후보 숏리스팅 결합 구조를 정리합니다.
+                </p>
+            </header>
+
+            <section>
+                <h2>1. 왜 자동차 소음은 단순 파형만으로는 구분하기 어려울까?</h2>
+                <p>
+                    현장에서 수집한 차량 소음 데이터를 분석해 보면, 서로 완전히 다른 고장 부품이 놀라울 정도로 비슷한 주파수 대역에 겹쳐 나타나는 경우가 많습니다. 예를 들어 아침 냉간 시동 직후 엔진룸에서 들리는 팬벨트 슬립음과 감속 제동 시 바퀴에서 들리는 브레이크 패드 마모 인디케이터 소리는 둘 다 3,000~6,000Hz 사이의 날카로운 고주파 마찰음입니다.
+                </p>
+                <p>
+                    마찬가지로 엔진 헤드 상부에서 들리는 밸브 태핏(MLA) 간극 소음과 핸들을 끝까지 꺾고 유턴할 때 앞바퀴 구동축에서 나는 등속조인트(CV 조인트) 소음은 둘 다 짧은 금속 타격음이 연속되는 패턴을 보입니다. 여기에 스마트폰 내장 마이크가 가지는 자동 이득 제어(AGC)와 통화용 노이즈 캔슬링 특성까지 더해지면, 원음 파형만 단독으로 판별하는 모델은 실제 차종과 주행 조건을 놓치기 쉽습니다.
+                </p>
+            </section>
+
+            <section>
+                <h2>2. 1단계: 포락선 리듬 DSP로 시간·주파수 지문 추출하기</h2>
+                <p>
+                    이 문제를 풀기 위해 사운드스캐너는 AI 추론 전 단계에서 브라우저와 서버가 협업하는 디지털 신호처리(DSP) 계측을 수행합니다. 5초 PCM 오디오 스트림을 저주파(엔진 블록·하체 충격), 중주파(구동축·타격음), 고주파(벨트·브레이크·공조 마찰음) 대역으로 분리해 에너지 비율을 산출한 뒤, 진폭 포락선(Envelope)에서 피크 지점을 탐지합니다.
+                </p>
+                <ul class="checklist">
+                    <li><strong>반복 주기(IOI, Inter-Onset Interval) 및 변동계수(CoV):</strong> 엔진 회전수에 연동된 밸브 태핏 소음은 수십 ms 단위의 매우 일정한 타격 간격(낮은 CoV)을 보이지만, 요철을 지나며 한두 번 크게 치는 하체 활대링크·마운트 충격음은 불규칙하고 간헐적입니다.</li>
+                    <li><strong>충격파 첨도와 지속 시간:</strong> 브레이크나 겉벨트 슬립은 에너지가 길게 이어지는 연속 마찰형 스펙트럼을 띠는 반면, 등속조인트나 MDPS 유격음은 짧은 펄스 후 급격히 감쇠하는 타격형 파형을 보입니다.</li>
+                    <li><strong>비차량 음성·무음 사전 필터링:</strong> 사람 대화 구간이 차량 기계음보다 우세하거나 녹음 볼륨이 지나치게 낮아 분석 가치가 없는 클립은 AI 진단권을 차감하기 전에 먼저 걸러내 재녹음을 안내합니다.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>3. 2단계: 43개 차종 · 143개 고질병 숏리스터와의 교차 대조</h2>
+                <p>
+                    자동차 고장 진단은 음향 물리량만으로 완결되지 않습니다. 똑같은 2,000Hz 타격음이라도 2014년식 가솔린 준중형 차량에서 정차 중 핸들을 흔들 때 났다면 MDPS 플렉시블 커플링 마모 가능성이 압도적으로 높고, 주행거리 12만 km 디젤 SUV에서 냉간 공회전 시 엔진 앞쪽 하단에서 났다면 크랭크 댐퍼풀리 고무 파손을 먼저 의심해야 합니다.
+                </p>
+                <p>
+                    그래서 사운드스캐너는 문진에서 입력받은 제조사·모델·연식·연료·발생 위치·상황(냉간 시동, 제동, 방지턱, 고속 주행, 유턴)과 DSP 계측 특징을 결합해, 사전에 구축된 <a href="https://soundscanner.trinitycorelabs.com/defects" class="inline-link">43개 차종·143개 다빈도 고질병 데이터베이스</a>에서 유력 후보군을 좁히는 결정론적 숏리스터를 먼저 통과시킵니다. 이후 AI 모델은 오디오 원음과 DSP 수치, 숏리스트 후보를 함께 검토하여 1·2순위 의심 원인과 정비소 점검 질문 대본을 생성합니다.
+                </p>
+                <div class="callout emerald">
+                    <div class="callout-title">실제 벤치마크 검증 결과</div>
+                    <p>사운드스캐너 내부 120개 검증 오디오 셋(차량 이상 소음 95건 + 비차량 잡음 25건) 기준, 음향 리듬 DSP 텔레메트리와 결정론적 고질병 숏리스터를 결합한 뒤 Top-2 원인 적중률이 기존 48.4%에서 63.2%로 유의미하게 향상되었습니다.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>4. 운전자가 현장에서 정확도를 높이기 위해 할 일</h2>
+                <p>
+                    아무리 정교한 DSP와 AI 파이프라인을 갖추더라도, 창문을 연 고속 주행 중에 바람 소리만 가득 녹음되거나 내비게이션 안내 음성이 겹쳐 들어가면 유효 신호가 손상됩니다. 반드시 안전한 장소에 정차(P단·주차브레이크 체결)한 상태에서 오디오와 공조 팬(공조기 소음 진단 시 제외)을 잠시 끄고, 소리가 가장 선명하게 들리는 방향을 향해 5초간 녹음하는 것이 핵심입니다.
+                </p>
+                <p>
+                    구체적인 부위별 마이크 배치와 대표적인 8종 소음의 실제 샘플 파형은 <a href="https://soundscanner.trinitycorelabs.com/guides/car-noise-recording-guide" class="inline-link">스마트폰 자동차 소음 녹음 가이드</a> 및 <a href="https://soundscanner.trinitycorelabs.com/guides" class="inline-link">사운드스캐너 소음 가이드 허브</a>에서 직접 들어보고 연습하실 수 있습니다.
+                </p>
+            </section>
+
+            <section class="cta-box">
+                <h2>직접 샘플 오디오를 들어보고 5초 진단을 체험해 보세요</h2>
+                <p>사운드스캐너 공개 가이드 페이지에서 팬벨트·브레이크·하체·휠 베어링 등 8종 샘플 소음을 바로 재생할 수 있습니다.</p>
+                <div class="cta-actions">
+                    <a href="https://soundscanner.trinitycorelabs.com/guides" class="btn-primary">소음 가이드 &amp; 샘플 듣기 ↗</a>
+                    <a href="https://soundscanner.trinitycorelabs.com/diagnose/survey" class="btn-secondary">5초 진단 시작하기 ↗</a>
+                </div>
+            </section>
+        </article>
+
+        <footer class="site-footer">
+            <span>&copy; 2026 Trinity Core Labs (대표 이남수)</span>
+            <div class="footer-links">
+                <a href="/">홈</a>
+                <a href="/insights">인사이트 목록</a>
+                <a href="/about">스튜디오 소개</a>
+                <a href="/privacy">개인정보처리방침</a>
+                <a href="/terms">이용약관</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
